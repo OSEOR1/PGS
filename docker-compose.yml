@@ -1,0 +1,9 @@
+services:
+  pgs:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: pgs-web
+    ports:
+      - "8080:80"
+    restart: unless-stopped
