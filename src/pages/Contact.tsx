@@ -5,6 +5,7 @@ import { PageHero } from "../components/PageHero";
 import { Reveal } from "../components/Reveal";
 import { images } from "../data/images";
 import { contact, contactSubjects } from "../data/site";
+import { submitContactMessage } from "../lib/api";
 
 const infoCards = [
   { icon: "MapPin" as const, title: "Localisation", value: contact.city },
@@ -14,11 +15,27 @@ const infoCards = [
 
 export function Contact() {
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
+  const [error, setError] = useState<string | null>(null);
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setStatus("sending");
-    window.setTimeout(() => setStatus("sent"), 1100);
+    setError(null);
+    const form = new FormData(e.currentTarget);
+    try {
+      await submitContactMessage({
+        firstName: String(form.get("firstName")),
+        lastName: String(form.get("lastName")),
+        email: String(form.get("email")),
+        phone: String(form.get("phone") ?? ""),
+        subject: String(form.get("subject")),
+        message: String(form.get("message")),
+      });
+      setStatus("sent");
+    } catch {
+      setError("Une erreur est survenue lors de l'envoi. Merci de réessayer.");
+      setStatus("idle");
+    }
   }
 
   return (
@@ -102,6 +119,7 @@ export function Contact() {
                       <label className="block">
                         <span className="mb-1.5 block text-sm font-medium text-slate-700">Objet de la demande</span>
                         <select
+                          name="subject"
                           required
                           defaultValue=""
                           className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition-colors focus:border-flame-500 focus:ring-2 focus:ring-flame-500/20"
@@ -120,12 +138,20 @@ export function Contact() {
                       <label className="block">
                         <span className="mb-1.5 block text-sm font-medium text-slate-700">Message</span>
                         <textarea
+                          name="message"
                           required
                           rows={5}
                           placeholder="Décrivez votre demande en quelques lignes…"
                           className="w-full resize-none rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-flame-500 focus:ring-2 focus:ring-flame-500/20"
                         />
                       </label>
+
+                      {error && (
+                        <p className="flex items-center gap-2 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
+                          <Icon name="XCircle" size={16} />
+                          {error}
+                        </p>
+                      )}
 
                       <button
                         type="submit"

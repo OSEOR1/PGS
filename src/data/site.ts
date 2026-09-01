@@ -109,12 +109,6 @@ export const featuredOffer = {
   condition: "Abonnement à la newsletter obligatoire. Inscription via le formulaire de contact.",
 } as const;
 
-export const news = [
-  { date: "Juin 2026", title: "Inauguration du dépôt de 9 600 m³", desc: "PGS met en service son nouveau terminal de stockage propane à Lomé, une étape clé de son développement." },
-  { date: "Mai 2026", title: "Le marché régional du GPL en mouvement", desc: "Analyse du marché du GPL en Afrique de l'Ouest et positionnement stratégique de PGS." },
-  { date: "Avril 2026", title: "Partenariat PGS × KEKELI", desc: "Mise en service des lignes de transfert dédiées entre le dépôt PGS et la centrale électrique KEKELI." },
-] as const;
-
 export const contactSubjects = [
   "Demande d'approvisionnement propane",
   "Partenariat énergétique",
@@ -128,6 +122,15 @@ export const benefits = [
   { title: "Sécurité avant tout", icon: "ShieldCheck", desc: "Formations HSE continues et équipements aux standards internationaux." },
   { title: "Évolution de carrière", icon: "TrendingUp", desc: "Des parcours techniques et managériaux au sein d'un groupe en pleine croissance." },
   { title: "Esprit d'équipe", icon: "Users", desc: "Une culture d'entraide, d'excellence opérationnelle et de respect mutuel." },
+] as const;
+
+export const jobDepartments = [
+  "Exploitation & Opérations",
+  "HSE (Hygiène, Sécurité, Environnement)",
+  "Technique & Maintenance",
+  "Commercial & Développement",
+  "Support & Administration",
+  "Candidature spontanée",
 ] as const;
 
 export const contact = {

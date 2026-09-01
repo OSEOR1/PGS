@@ -1,4 +1,37 @@
 services:
+  db:
+    image: postgres:17-alpine
+    container_name: pgs-db
+    environment:
+      POSTGRES_DB: pgs
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: pgs-api
+    environment:
+      PORT: 4000
+      JWT_SECRET: ${JWT_SECRET}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      DATA_DIR: /app/data
+      PGHOST: db
+      PGPORT: 5432
+      PGDATABASE: pgs
+      PGUSER: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - api-uploads:/app/data
+    depends_on:
+      - db
+    restart: unless-stopped
+
   pgs:
     build:
       context: .
@@ -6,4 +39,10 @@ services:
     container_name: pgs-web
     ports:
       - "8080:80"
+    depends_on:
+      - api
     restart: unless-stopped
+
+volumes:
+  db-data:
+  api-uploads:

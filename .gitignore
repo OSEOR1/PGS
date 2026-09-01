@@ -12,6 +12,16 @@ dist
 dist-ssr
 *.local
 
+# Server (API)
+server/node_modules
+server/dist
+server/data
+server/tsconfig.tsbuildinfo
+.env
+.env.*
+!.env.example
+!server/.env.example
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

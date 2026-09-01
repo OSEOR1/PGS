@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { AboutSplit } from "../components/AboutSplit";
 import { HighlightsSection } from "../components/HighlightsSection";
@@ -10,9 +11,25 @@ import { SectionHeading } from "../components/SectionHeading";
 import { ServiceCard } from "../components/ServiceCard";
 import { StatsBar } from "../components/StatsBar";
 import { images } from "../data/images";
-import { news, process, services, values } from "../data/site";
+import { process, services, values } from "../data/site";
+import { publicGet } from "../lib/api";
+
+interface NewsItem {
+  id: number;
+  date: string;
+  title: string;
+  description: string;
+}
 
 export function Home() {
+  const [news, setNews] = useState<NewsItem[]>([]);
+
+  useEffect(() => {
+    publicGet<NewsItem[]>("/news")
+      .then(setNews)
+      .catch(() => setNews([]));
+  }, []);
+
   return (
     <>
       {/* HERO */}
@@ -215,10 +232,14 @@ export function Home() {
       <section className="bg-slate-50 py-24">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <SectionHeading eyebrow="Nos actualités" title="Dernières publications" align="left" />
-          <div className="mt-14 grid gap-6 sm:grid-cols-2">
-            <NewsCard image={images.heroTanker} date={news[0].date} title={news[0].title} desc={news[0].desc} />
-            <NewsCard image={images.port} date={news[1].date} title={news[1].title} desc={news[1].desc} delay={0.1} />
-          </div>
+          {news.length > 0 && (
+            <div className="mt-14 grid gap-6 sm:grid-cols-2">
+              <NewsCard image={images.heroTanker} date={news[0].date} title={news[0].title} desc={news[0].description} />
+              {news[1] && (
+                <NewsCard image={images.port} date={news[1].date} title={news[1].title} desc={news[1].description} delay={0.1} />
+              )}
+            </div>
+          )}
           <Reveal delay={0.2} className="mt-10 text-center">
             <Link
               to="/bon-plan"
