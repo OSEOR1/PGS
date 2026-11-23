@@ -177,7 +177,10 @@ function OfferCard({ card }: { card: BonPlanCard }) {
 }
 
 export function BonPlan() {
-  const { posters, cards, loading } = useBonPlan(LOCAL);
+  // Layout set in the Bon Plan admin (texts: null = this site's own text).
+  const { posters, cards: allCards, loading, page } = useBonPlan(LOCAL);
+  const cards = page.showCards ? allCards : [];
+  const t = page.texts;
   const [view, setView] = useState<number | null>(null);
   const [rechargeOpen, setRechargeOpen] = useState(false);
   const closeView = useCallback(() => setView(null), []);
@@ -193,20 +196,27 @@ export function BonPlan() {
         <img src={images.heroTanker} alt="" className="absolute inset-0 h-full w-full object-cover opacity-20" />
         <div className="absolute inset-0 bg-gradient-to-b from-navy-950/70 to-navy-950/95" />
         <div className="relative mx-auto max-w-4xl px-5 sm:px-8">
-          <p className="text-xs font-bold uppercase tracking-[0.28em] text-flame-400">Bon plan</p>
+          <p className="text-xs font-bold uppercase tracking-[0.28em] text-flame-400">{t.heroEyebrow ?? "Bon plan"}</p>
           <h1 className="mt-5 font-display text-4xl font-bold leading-tight sm:text-5xl">
-            Bons Plans <span className="text-flame-400">&amp;</span> ZenCard
+            {t.heroTitle ?? (
+              <>
+                Bons Plans <span className="text-flame-400">&amp;</span> ZenCard
+              </>
+            )}
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-slate-200">Offres spéciales, promotions et avantages exclusifs sélectionnés pour vous.</p>
+          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-slate-200">{t.heroText ?? "Offres spéciales, promotions et avantages exclusifs sélectionnés pour vous."}</p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-x-10 gap-y-6">
+            {page.showZencardButton && (
             <button
               type="button"
               onClick={() => setRechargeOpen(true)}
               className="inline-flex items-center gap-3 rounded-md bg-flame-500 px-7 py-3.5 text-sm font-bold text-navy-950 transition-colors hover:bg-flame-400"
             >
               <CreditCard size={18} />
-              Recharger ma ZenCard
+              {t.buttonLabel ?? "Recharger ma ZenCard"}
             </button>
+            )}
+            {page.showCounter && (
             <div className="flex items-center gap-8">
               <div>
                 <p className="font-display text-3xl font-bold">{loading ? "…" : posters.length + cards.length}</p>
@@ -218,15 +228,20 @@ export function BonPlan() {
                 <p className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-slate-300">Votre carte avantages</p>
               </div>
             </div>
+            )}
           </div>
         </div>
       </section>
 
       <section className="bg-[#f6f7fb] py-14 sm:py-20">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <SectionHeading eyebrow="Offres & Promotions" title="Nos bons plans du moment" align="center" />
+          <SectionHeading
+            eyebrow={t.sectionEyebrow ?? "Offres & Promotions"}
+            title={t.sectionTitle ?? "Nos bons plans du moment"}
+            align="center"
+          />
 
-          <div className="mt-10 grid grid-cols-2 gap-3.5 sm:gap-6 lg:grid-cols-4">
+          <div className={`mt-10 grid grid-cols-2 gap-3.5 sm:gap-6 ${page.columns === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}>
             {loading
               ? Array.from({ length: 4 }, (_, i) => <div key={i} className="aspect-[3/4] animate-pulse rounded-md bg-slate-200" />)
               : posters.map((offer, i) => (
